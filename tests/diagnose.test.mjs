@@ -184,22 +184,26 @@ test('buildHomework: 데이터에서 결정적으로 3개를 고른다', () => {
   });
   const hw = buildHomework(r);
   assert.equal(hw.length, 3);
-  assert.deepEqual(hw.map((h) => h.key), ['weak_ai', 'source_gap', 'question_gap']);
+  // 상위 4계단 상승 → weak_ai, momentum, source_gap
+  assert.deepEqual(hw.map((h) => h.key), ['weak_ai', 'momentum', 'source_gap']);
   assert.equal(hw[0].vars.model_id, 'm2');
   assert.equal(hw[0].vars.mentions, 0);
-  assert.equal(hw[1].vars.domains[0].domain, 'blog.naver.com');
-  assert.equal(hw[2].vars.question, '질문 둘');
-  assert.equal(hw[2].vars.pct, 10);
-});
-
-test('buildHomework: 순위 변동이 있으면 질문이 없을 때 momentum이 들어온다', () => {
-  const overview = { ...OVERVIEW, questions: [] };
-  const r = buildReport({
-    entity: ENTITY, overview, matrix: MATRIX, history: HISTORY, citations: null,
-    quotes: null, models: MODELS, edition: { week_start: '2026-12-20', methodology_version: '7.2' }
-  });
-  const hw = buildHomework(r);
-  assert.deepEqual(hw.map((h) => h.key), ['weak_ai', 'momentum', 'region']);
   assert.equal(hw[1].vars.dir, 'up');
   assert.equal(hw[1].vars.delta, 4);
+  assert.equal(hw[2].vars.domains[0].domain, 'blog.naver.com');
+});
+
+test('buildHomework: 순위 변동이 작으면 기존 우선순위(weak_ai → source → question)', () => {
+  const history = { ...HISTORY, points: [
+    { week_start: '2026-12-13', entity_id: 'e1', rank: 3, score: 72 },
+    { week_start: '2026-12-20', entity_id: 'e1', rank: 2, score: 92.4 }
+  ] };
+  const r = buildReport({
+    entity: ENTITY, overview: OVERVIEW, matrix: MATRIX, history, citations: CITATIONS,
+    quotes: QUOTES, models: MODELS, edition: { week_start: '2026-12-20', methodology_version: '7.2' }
+  });
+  const hw = buildHomework(r);
+  assert.deepEqual(hw.map((h) => h.key), ['weak_ai', 'source_gap', 'question_gap']);
+  assert.equal(hw[2].vars.question, '질문 둘');
+  assert.equal(hw[2].vars.pct, 10);
 });

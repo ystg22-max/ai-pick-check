@@ -224,7 +224,7 @@ export async function getReport(rawId) {
   if (!id) return null;
   const ed = await getEdition();
   const editionKey = ed.week_start || 'unknown';
-  const key = `report:v3:${editionKey}:${id}`;
+  const key = `report:v4:${editionKey}:${id}`;
   const hit = await cacheGet(key);
   if (hit) return { ...hit, cached: true, stale: false };
   const report = await buildFreshReport(id, ed);

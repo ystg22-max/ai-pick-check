@@ -309,43 +309,40 @@ export function buildReport({ entity, overview, matrix, history, citations, quot
 
 /**
  * 이번 주 3가지 숙제 — 데이터에서 결정적으로 고른다 (LLM 생성 없음).
+ * 우선순위: weak_ai → (순위 변동이 3계단 이상이면) momentum → source_gap → question_gap → momentum → region
  * 반환: [{ key, vars }] — 문구는 클라이언트 i18n 템플릿이 4개 언어로 만든다.
  */
 export function buildHomework(report) {
-  const candidates = [];
-  const surfaces = (report.surfaces || []).slice().sort((a, b) => a.rate - b.rate || a.mentions - b.mentions || (a.weight ?? 0) - (b.weight ?? 0));
-  const weak = surfaces[0];
-  if (weak) {
-    candidates.push({
+  const weakItem = (() => {
+    const surfaces = (report.surfaces || []).slice().sort((a, b) => a.rate - b.rate || a.mentions - b.mentions || (a.weight ?? 0) - (b.weight ?? 0));
+    const weak = surfaces[0];
+    if (!weak) return null;
+    return {
       key: 'weak_ai',
       vars: { model_id: weak.model_id, trials: weak.trials, mentions: weak.mentions, pct: Math.round(weak.rate * 100), weight: weak.weight }
-    });
-  }
+    };
+  })();
   const doms = report.citations?.domains || [];
-  if (doms.length) {
-    candidates.push({
-      key: 'source_gap',
-      vars: { domains: doms.slice(0, 3).map((d) => ({ domain: d.domain, responses: d.responses, type: d.type })) }
-    });
-  }
+  const sourceItem = doms.length
+    ? { key: 'source_gap', vars: { domains: doms.slice(0, 3).map((d) => ({ domain: d.domain, responses: d.responses, type: d.type })) } }
+    : null;
   const wq = report.weakest_question;
-  if (wq && typeof wq.inclusion_rate_4w === 'number') {
-    candidates.push({
-      key: 'question_gap',
-      vars: { question: wq.text, pct: Math.round(wq.inclusion_rate_4w * 100), rank: wq.mean_rank }
-    });
-  }
+  const questionItem = wq && typeof wq.inclusion_rate_4w === 'number'
+    ? { key: 'question_gap', vars: { question: wq.text, pct: Math.round(wq.inclusion_rate_4w * 100), rank: wq.mean_rank } }
+    : null;
   const p = report.primary || {};
+  let momentumItem = null;
   if (typeof p.delta === 'number' && p.previous_rank != null && p.rank != null) {
-    candidates.push({
+    momentumItem = {
       key: 'momentum',
       vars: { dir: p.delta > 0 ? 'up' : p.delta < 0 ? 'down' : 'same', prev: p.previous_rank, rank: p.rank, delta: Math.abs(p.delta) }
-    });
+    };
   } else if (p.rank != null && p.previous_rank == null) {
-    candidates.push({ key: 'momentum', vars: { dir: 'new', prev: null, rank: p.rank, delta: null } });
+    momentumItem = { key: 'momentum', vars: { dir: 'new', prev: null, rank: p.rank, delta: null } };
   }
-  if ((report.regions || []).length === 0 && p.key) {
-    candidates.push({ key: 'region', vars: { category_key: p.key } });
-  }
-  return candidates.slice(0, 3);
+  const regionItem = (report.regions || []).length === 0 && p.key ? { key: 'region', vars: { category_key: p.key } } : null;
+
+  const bigMove = momentumItem && momentumItem.vars.delta != null && momentumItem.vars.delta >= 3;
+  const order = [weakItem, bigMove ? momentumItem : null, sourceItem, questionItem, bigMove ? null : momentumItem, regionItem];
+  return order.filter(Boolean).slice(0, 3);
 }

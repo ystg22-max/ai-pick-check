@@ -39,7 +39,7 @@ export function editionInfo(weekStart, methodologyVersion, measuredAt) {
   };
 }
 
-/** 이 브랜드가 가장 잘 나오는 카테고리 — 순위 백분위(rank ÷ total)가 낮을수록 우선, 동률이면 질문 수 많은 쪽 (하위 분류 우선) */
+/** 이 브랜드가 가장 활발히 쓰이는 카테고리 — 최근 4주 언급 수(mentions_4w) 최우선, 동률이면 질문 수 → 순위 백분의 (하위 분류 우선) */
 export function pickPrimaryCategory(categories) {
   const list = (categories || []).filter((c) => c && c.key);
   const ranked = list.filter((c) => typeof c.rank === 'number' && typeof c.total === 'number' && c.total > 0);
@@ -48,12 +48,12 @@ export function pickPrimaryCategory(categories) {
   const pool = deep.length ? deep : ranked;
   return pool
     .slice()
-    .sort((a, b) => {
-      const pa = a.rank / a.total;
-      const pb = b.rank / b.total;
-      if (pa !== pb) return pa - pb;
-      return (b.questions || 0) - (a.questions || 0) || (a.level || 9) - (b.level || 9);
-    })[0];
+    .sort((a, b) =>
+      (b.mentions_4w || 0) - (a.mentions_4w || 0) ||
+      (b.questions || 0) - (a.questions || 0) ||
+      a.rank / a.total - b.rank / b.total ||
+      (b.level || 0) - (a.level || 0)
+    )[0];
 }
 
 /** 최근 4주 언급률이 가장 높은(0보다 큰) 질문 — 대표 질문 1개 */

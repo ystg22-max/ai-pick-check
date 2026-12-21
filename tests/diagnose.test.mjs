@@ -28,9 +28,9 @@ const OVERVIEW = {
   meta: { methodology_version: '7.2', week_start: '2026-12-20' },
   entity: ENTITY,
   categories: [
-    { key: 'cat-big', name_ko: '큰 분류', name_en: 'Big', level: 1, rank: 300, total: 28000, score: 50, questions: 4 },
-    { key: 'cat-main', name_ko: '외식 프랜차이즈', name_en: 'Restaurant Chains', level: 2, rank: 3, total: 236, score: 92.4, questions: 3 },
-    { key: 'cat-sub', name_ko: '간편식', name_en: 'Ready Meals', level: 3, rank: 2, total: 441, score: 40, questions: 1 }
+    { key: 'cat-big', name_ko: '큰 분류', name_en: 'Big', level: 1, rank: 300, total: 28000, score: 50, questions: 4, mentions_4w: 99 },
+    { key: 'cat-main', name_ko: '외식 프랜차이즈', name_en: 'Restaurant Chains', level: 2, rank: 3, total: 236, score: 92.4, questions: 3, mentions_4w: 30 },
+    { key: 'cat-sub', name_ko: '간편식', name_en: 'Ready Meals', level: 3, rank: 2, total: 441, score: 40, questions: 1, mentions_4w: 40 }
   ],
   questions: [
     { slug: 'q1', text: '질문 하나', inclusion_rate_4w: 0.9, mean_rank: 2.1 },
@@ -104,14 +104,19 @@ test('editionInfo: 다음 갱신은 다음 일요일 00:00 KST', () => {
   assert.equal(ed.next_refresh_at, '2026-12-26T15:00:00.000Z');
 });
 
-test('pickPrimaryCategory: 순위 백분위가 가장 좋은 하위 카테고리', () => {
+test('pickPrimaryCategory: 최근 4주 언급이 가장 많은 하위 카테고리 (동률이면 질문 수 → 백분위)', () => {
   const c = pickPrimaryCategory(OVERVIEW.categories);
-  assert.equal(c.key, 'cat-sub'); // 2/441 = 0.45% < 3/236 = 1.27%
+  assert.equal(c.key, 'cat-sub'); // mentions_4w 40 > 30 (레벨 1 제외)
   const c2 = pickPrimaryCategory([
-    { key: 'a', level: 2, rank: 1, total: 236, questions: 3 },
-    { key: 'b', level: 2, rank: 36, total: 2195, questions: 9 }
+    { key: 'a', level: 2, rank: 1, total: 236, questions: 3, mentions_4w: 42 },
+    { key: 'b', level: 2, rank: 36, total: 2195, questions: 9, mentions_4w: 20 }
   ]);
   assert.equal(c2.key, 'a');
+  const c3 = pickPrimaryCategory([
+    { key: 'x', level: 2, rank: 1, total: 236, questions: 5, mentions_4w: 10 },
+    { key: 'y', level: 2, rank: 6, total: 145, questions: 2, mentions_4w: 10 }
+  ]);
+  assert.equal(c3.key, 'x');
   assert.equal(pickPrimaryCategory([]), null);
 });
 

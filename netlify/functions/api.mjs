@@ -34,6 +34,10 @@ function routeOf(req) {
 }
 
 function errorResponse(err) {
+  // 측정 전 브랜드: 오류가 아니라 정상적인 "아직 순위 없음" 상태 (브라우저 콘솔 오류 없이 안내 화면으로)
+  if (err && err.code === 'NOT_MEASURED') {
+    return json(200, { ok: false, error: { code: 'NOT_MEASURED' } });
+  }
   if (err instanceof GenRankError) {
     const status = err.status >= 400 && err.status < 600 ? err.status : 502;
     return json(status, {

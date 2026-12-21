@@ -175,9 +175,9 @@ async function buildFreshReport(id, ed) {
   }
   const primary = pickPrimaryCategory(overview.categories) || (overview.categories || [])[0];
   if (!primary || !primary.key) {
-    const err = new Error('no category');
+    const err = new Error('not measured in any category');
     err.status = 404;
-    err.code = 'NO_CATEGORY';
+    err.code = 'NOT_MEASURED';
     throw err;
   }
   const editionKey = ed.week_start || overview.meta?.week_start || 'unknown';
@@ -231,7 +231,6 @@ export async function getReport(rawId) {
   await cacheSet(key, report, TTL.report);
   return { ...report, cached: false, stale: false };
 }
-
 export async function getHome() {
   const [ed, cats, models, trending] = await Promise.all([getEdition(), getCategoriesKo(), getModels(), getTrending()]);
   const list = cats.categories || [];

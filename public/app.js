@@ -94,7 +94,7 @@
     const res = await fetch(path, { headers: { Accept: 'application/json' } });
     let body = null;
     try { body = await res.json(); } catch (e) {}
-    if (!res.ok) {
+    if (!res.ok || (body && body.ok === false)) {
       const err = (body && body.error) || {};
       const e = new Error(err.code || 'HTTP_' + res.status);
       e.status = res.status;
@@ -224,7 +224,20 @@
     </div>`);
   }
 
+  function showNotMeasured(retryFn) {
+    const chips = chipItems().slice(0, 4).map((c) => `<button type="button" class="chip" data-id="${esc(c.id || '')}" data-q="${esc(c.name)}">${esc(c.name)}</button>`).join('');
+    showStatusHtml(`<div class="state">
+      <div class="chip-emoji" aria-hidden="true">🌱</div>
+      <h2>${esc(t('nmTitle'))}</h2>
+      <p>${esc(t('nmBody'))}</p>
+      <div class="chips" style="justify-content:center">${chips}</div>
+      <div class="actions" style="margin-top:16px"><button type="button" class="btn" data-home="1"${retryFn ? '' : ''}>${esc(t('backHome'))}</button></div>
+    </div>`);
+    state.retryFn = retryFn || null;
+  }
+
   function showError(err, retryFn) {
+    if (err && err.code === 'NOT_MEASURED') return showNotMeasured(retryFn);
     const status = err && err.status;
     let msg = t('errBody');
     if (status === 429) {
@@ -257,10 +270,12 @@
     const cards = candidates.map((c) => {
       const cat = c.categories && c.categories.length ? catName(c.categories[0]) : (c.type || '');
       const incl = pct(c.inclusion_rate_4w);
+      const hasData = (c) => (c.categories && c.categories.length > 0) || c.questions > 0;
       const meta = [
         cat,
         incl != null && c.trials_4w ? tf('candMentions', { m: nNum(c.mentions_4w), t: nNum(c.trials_4w) }) : '',
-        c.questions ? tf('candQuestions', { n: nNum(c.questions) }) : ''
+        c.questions ? tf('candQuestions', { n: nNum(c.questions) }) : '',
+        hasData(c) ? '' : t('candNotMeasured')
       ].filter(Boolean).join(' · ');
       return `<button type="button" class="cand" data-goto="${esc(c.id)}">
         <span class="cand-main"><span class="cand-name">${esc(c.name)}</span><span class="cand-meta">${esc(meta)}</span></span>
@@ -292,7 +307,10 @@
     const cands = res.candidates || [];
     if (!cands.length) return showEmpty(query);
     const first = cands[0];
-    const autoOpen = cands.length === 1 || (first && ['exact', 'website', 'domain'].includes(first.match) && norm(first.name) === norm(query));
+    const hasData = (c) => (c.categories && c.categories.length > 0) || c.questions > 0;
+    const autoOpen = cands.length === 1
+      ? hasData(first)
+      : !!(first && ['exact', 'website', 'domain'].includes(first.match) && norm(first.name) === norm(query) && hasData(first));
     if (autoOpen) return goReport(first.id);
     renderCandidates(query, cands);
   }

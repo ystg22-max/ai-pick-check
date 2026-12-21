@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI 추천 점검서 — 우리 브랜드, AI 6곳이 추천하나요? · 출처: GenRank.com</title>
+  <meta name="description" content="상호명 하나만 넣으면 AI 6곳의 이번 주 답변에서 내 브랜드가 추천됐는지, 순위와 지난주 대비 변화, AI별 차이, AI가 인용한 출처, 이번 주 숙제 3개를 1장으로 보여 드립니다. 데이터: GenRank.com API">
+  <meta name="theme-color" content="#F6F2E9">
+  <meta property="og:title" content="AI 추천 점검서 — 우리 브랜드, AI 6곳이 추천하나요?">
+  <meta property="og:description" content="AI 6곳 중 몇 곳이 우리 브랜드를 추천했는지, 이번 주에 무엇을 고칠지 30초 만에. 출처: GenRank.com">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="logo" href="#/" id="logoLink" aria-label="AI 추천 점검서 홈">
+      <span class="logo-mark" aria-hidden="true">6</span>
+      <span class="logo-text"><strong data-i18n="brand">AI 추천 점검서</strong><small data-i18n="brandSub">GenRank.com 주간 실측</small></span>
+    </a>
+    <div class="top-right">
+      <span class="source-badge" data-i18n="sourceBadge">출처: GenRank.com</span>
+      <div class="lang" id="langNav" role="group" aria-label="Language"></div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section id="view-home" class="view">
+    <div class="hero">
+      <h1 data-i18n="homeH1">우리 브랜드,<br>AI 6곳이 추천하나요?</h1>
+      <p class="lead" data-i18n="homeLead"></p>
+      <form id="searchForm" class="search" autocomplete="off" novalidate>
+        <label class="sr-only" for="q" data-i18n="searchPlaceholder">상호명 또는 웹사이트 주소</label>
+        <div class="search-box">
+          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <input id="q" name="q" type="search" maxlength="60" enterkeyhint="search" spellcheck="false" data-i18n-placeholder="searchPlaceholder" placeholder="상호명 또는 웹사이트 주소 (예: 맘스터치)">
+          <button type="submit" class="btn primary" id="searchCta" data-i18n="searchCta">30초 점검</button>
+        </div>
+      </form>
+      <div class="chips-row">
+        <span class="chips-label" data-i18n="chipsTitle">이런 브랜드는 어때요?</span>
+        <div class="chips" id="chips"></div>
+      </div>
+      <p class="micro" id="homeEdition"></p>
+    </div>
+
+    <section class="panel" id="featuredSec" hidden>
+      <div class="sec-head">
+        <h2 data-i18n="featuredTitle">이번 주 카테고리별 AI 추천 1위</h2>
+        <span class="micro" id="featuredNote"></span>
+      </div>
+      <div class="featured" id="featuredList"></div>
+    </section>
+
+    <section class="panel" id="trendSec" hidden>
+      <div class="sec-head">
+        <h2 data-i18n="trendingTitle">지금 많이 점검한 브랜드</h2>
+      </div>
+      <div class="trend" id="trendList"></div>
+    </section>
+
+    <section class="panel how">
+      <h2 data-i18n="howTitle">어떻게 점검하나요?</h2>
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="how-n" aria-hidden="true">1</span>
+          <h3 data-i18n="how1t"></h3>
+          <p data-i18n="how1d"></p>
+        </div>
+        <div class="how-card">
+          <span class="how-n" aria-hidden="true">2</span>
+          <h3 data-i18n="how2t"></h3>
+          <p data-i18n="how2d"></p>
+        </div>
+        <div class="how-card">
+          <span class="how-n" aria-hidden="true">3</span>
+          <h3 data-i18n="how3t"></h3>
+          <p data-i18n="how3d"></p>
+        </div>
+      </div>
+    </section>
+    <p class="home-disc" data-i18n="homeDisc"></p>
+  </section>
+
+  <section id="view-status" class="view" hidden aria-live="polite"></section>
+  <section id="view-report" class="view" hidden></section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span data-i18n="footerContest">GenRank.com 공모전 2027 출품작</span>
+    <span aria-hidden="true">·</span>
+    <a href="https://www.genrank.com/ko-kr/methodology" target="_blank" rel="noopener"><span data-i18n="footerMethod">방법론</span> · GenRank.com</a>
+    <span aria-hidden="true">·</span>
+    <span>출처: GenRank.com</span>
+  </div>
+</footer>
+
+<noscript><p class="noscript">이 점검서는 JavaScript가 필요합니다. 브라우저에서 JavaScript를 허용해 주세요.</p></noscript>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<div id="cardModal" class="modal" hidden>
+  <div class="modal-back" id="cardBack"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="modal-head">
+      <h2 id="cardTitle" data-i18n="cardTitle">공유 카드</h2>
+      <button class="icon-btn" id="cardClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="micro" data-i18n="cardHint">이미지로 저장하거나 공유해 보세요.</p>
+    <div id="cardPreview" class="card-preview"></div>
+    <div class="modal-actions">
+      <button id="cardDownload" class="btn primary" type="button" data-i18n="cardDownload">PNG 저장</button>
+      <button id="cardShare" class="btn" type="button" data-i18n="cardShare">공유하기</button>
+    </div>
+  </div>
+</div>
+
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

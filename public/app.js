@@ -35,6 +35,11 @@
   function norm(s) { return String(s || '').toLowerCase().replace(/[\s\-_.·]/g, ''); }
   function aiName(modelId, fallback) { return (L().ai && L().ai[modelId]) || fallback || modelId; }
   function catName(c) { return c ? (L().catName ? L().catName(c) : c.name_ko || c.name_en) : ''; }
+  function regionLabel(x) {
+    if (!x) return '';
+    if (state.lang === 'kr') return x.name_ko || x.region_slug;
+    return x.name_en || x.name_ko || x.region_slug;
+  }
 
   // ---------------------------------------------------------------- i18n apply
   function applyStaticI18n() {
@@ -413,7 +418,7 @@
     // regions
     const regions = r.regions || [];
     const regionsHtml = regions.length
-      ? `<p class="sub">${esc(tf('rRegionsHave', { n: regions.length }))}</p><div class="pill-list">${regions.map((x) => `<span class="pill">${esc(x.region_slug)}${x.rank != null ? ' · ' + esc(tf('rRankUnit', { rank: x.rank })) : ''}</span>`).join('')}</div>`
+      ? `<p class="sub">${esc(tf('rRegionsHave', { n: regions.length }))}</p><div class="pill-list">${regions.map((x) => `<span class="pill">${esc(regionLabel(x))}${x.rank != null ? ' · ' + esc(tf('rRankUnit', { rank: x.rank })) : ''}</span>`).join('')}</div>`
       : `<p class="empty-mini">${esc(t('rRegionsNone'))}</p>`;
 
     // sources
@@ -460,7 +465,7 @@
           <p class="rep-ed">${esc(nextUpdateLine(ed))}</p>
           ${lastVisitHtml}
         </div>
-        <div class="grade" title="${esc(t('rPickScore'))}"><strong>${esc(cons.grade || '')}</strong><span>${esc(t('rPickScore'))}</span></div>
+        <div class="grade" title="${esc(t('rPickScore'))}"><strong>${esc(cons.grade || '')}</strong><span>${esc(cons.pick_score ?? '')}/100</span></div>
       </div>
 
       <div class="card verdict">
@@ -577,7 +582,11 @@
     const labelEvery = Math.max(1, Math.ceil(n / 5));
     const xl = weeks.map((wk, i) => (i % labelEvery === 0 || i === n - 1) ? `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="#8a8578">${esc(wk.slice(5).replace('-', '/'))}</text>` : '').join('');
 
-    const others = series.filter((s) => !s.current).map((s) => `<path d="${pathFor(s)}" fill="none" stroke="#cfc8b6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+    const others = series.filter((s) => !s.current)
+      .slice()
+      .sort((a, b) => (a.current_rank || 99) - (b.current_rank || 99))
+      .slice(0, 4)
+      .map((s) => `<path d="${pathFor(s)}" fill="none" stroke="#cfc8b6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
     const me = series.find((s) => s.current);
     let mePath = '';
     let meEnd = '';

@@ -86,6 +86,19 @@ export async function getCategoriesKo() {
   return value || { total: null, categories: [] };
 }
 
+/** 지역 슬러그 → 표시 이름 (주 1회 캐시, 큰 응답에서 이름만 저장) */
+export async function getRegionNames() {
+  const { value } = await cached('regions:v1:ko', TTL.categories, async () => {
+    const { data } = await genrankGet('/regions', { language: DATA_LANGUAGE });
+    const map = {};
+    for (const r of data.regions || []) {
+      if (r && r.slug) map[r.slug] = { name_ko: r.name_ko || null, name_en: r.name_en || null, level: r.level || null };
+    }
+    return map;
+  });
+  return value || {};
+}
+
 async function getCitations(catKey, editionKey) {
   const { value } = await cached(`citations:v1:${editionKey}:${catKey}`, TTL.citations, async () => {
     const { data } = await genrankGet(`/categories/${encodeURIComponent(catKey)}/citations`, { language: DATA_LANGUAGE, limit: 10 });
@@ -196,6 +209,13 @@ async function buildFreshReport(id, ed) {
     }
   });
   report.homework = buildHomework(report);
+  if (report.regions && report.regions.length) {
+    const names = await getRegionNames().catch(() => ({}));
+    for (const rg of report.regions) {
+      const n = names[rg.region_slug];
+      if (n) { rg.name_ko = n.name_ko; rg.name_en = n.name_en; }
+    }
+  }
   return report;
 }
 
@@ -204,7 +224,7 @@ export async function getReport(rawId) {
   if (!id) return null;
   const ed = await getEdition();
   const editionKey = ed.week_start || 'unknown';
-  const key = `report:v2:${editionKey}:${id}`;
+  const key = `report:v3:${editionKey}:${id}`;
   const hit = await cacheGet(key);
   if (hit) return { ...hit, cached: true, stale: false };
   const report = await buildFreshReport(id, ed);

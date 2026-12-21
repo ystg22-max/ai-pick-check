@@ -6,7 +6,7 @@
 |---|---|
 | **배포 주소** | https://ai-pick-check-studio-lim.netlify.app/ |
 | **저장소** | https://github.com/ystg22-max/ai-pick-check |
-| **시연 영상** | (YouTube — 아래 "링크" 표 참고) |
+| **시연 영상 (YouTube)** | https://www.youtube.com/watch?v=QJdfu2CPoz0 |
 | **데이터** | GenRank.com API v2 · 한국 지수(주간) **2026-52주 · 2026-12-20 측정 · 방법론 v7.2** · **출처: GenRank.com** |
 | **제작** | 스튜디오 림 (임태순) · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 |
 

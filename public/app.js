@@ -406,7 +406,7 @@
       const items = quotes.map((qt) => {
         const escaped = esc(qt.text);
         const marked = brandName ? escaped.split(esc(brandName)).join(`<mark>${esc(brandName)}</mark>`) : escaped;
-        return `<div class="quote"><blockquote>“${marked}”</blockquote><cite>— ${esc(aiName(qt.model_id))} · GenRank.com 답변 원문</cite></div>`;
+        return `<div class="quote"><blockquote>“${marked}”</blockquote><cite>— ${esc(aiName(qt.model_id))} · GenRank.com</cite></div>`;
       }).join('');
       quotesHtml = `<article class="card span2"><h3>${esc(t('rSecQuotes'))}</h3><p class="sub">${esc(tf('rSecQuotesSub', { q: (r.quotes.question && r.quotes.question.text) || '' }))}</p>${items}</article>`;
     }
@@ -501,7 +501,7 @@
 
       ${statsHtml}
 
-      ${r.entity.description ? `<p class="rep-desc micro">${esc(r.entity.description)}</p>` : ''}
+      ${state.lang === 'kr' && r.entity.description ? `<p class="rep-desc micro">${esc(r.entity.description)}</p>` : ''}
 
       <div class="grid">
         <article class="card span2">

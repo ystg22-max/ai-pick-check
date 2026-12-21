@@ -89,7 +89,7 @@ export default async (req) => {
       const id = url.searchParams.get('id') || '';
       const report = await getReport(id);
       if (!report) return json(400, { ok: false, error: { code: 'VALIDATION_ERROR', field: 'id' } });
-      if (url.searchParams.get('track') === '1' && !report.cached) await bumpTrending(report);
+      if (url.searchParams.get('track') === '1') await bumpTrending(report);
       return json(200, { ok: true, ...report });
     }
 
